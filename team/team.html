@@ -35,7 +35,7 @@ const {esc,q,BALL,TROPHY,date}=SW;
 const T=SW.team(q.get("t")||"12u")||SITE.teams.find(t=>t.status==="active");
 SW.nav(T.id);
 document.title=SITE.org+" "+T.name;
-document.getElementById("hero").innerHTML=BALL+`<div><h1>${esc(T.name)} <em>Swing</em></h1><p>${esc(SITE.org)}${T.season?" · "+esc(T.season):""}${T.coaches.length?" · Coach "+T.coaches.map(esc).join(", "):""}</p></div>`;
+document.getElementById("hero").innerHTML=BALL+`<div><h1>${esc(T.name)} <em>Swing</em></h1><p>${esc(SITE.org)}${T.season?" · "+esc(T.season):""}${T.coaches.length?" · "+(T.coaches.length>1?"Coaches ":"Coach ")+T.coaches.map(esc).join(", "):""}</p></div>`;
 document.getElementById("foot").textContent=SITE.org+" · "+SITE.location;
 const main=document.getElementById("main");
 

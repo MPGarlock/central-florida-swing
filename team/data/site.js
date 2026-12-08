@@ -16,7 +16,7 @@ window.SITE = {
   teams: [
     { id: "8u",  name: "8U",  status: "soon",   season: "", coaches: [], roster: [] },
     { id: "10u", name: "10U", status: "active", season: "", coaches: [], roster: [] },
-    { id: "12u", name: "12U", status: "active", season: "", coaches: [],
+    { id: "12u", name: "12U", status: "active", season: "", coaches: ["Drew Hopple", "Randee Hopple", "Julio Parra"],
       // id must match the walk-up site. Leave a field "" until you have it.
       // photo: a file in team/photos/ (e.g. "photos/p22.jpg")
       // clips: [{ title: "Walk-off double", url: "https://youtu.be/..." }]
