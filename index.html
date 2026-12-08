@@ -105,6 +105,7 @@ textarea{min-height:80px;resize:vertical}
 #msg{font-size:15px;color:var(--mute)}
 #msg.ok{color:var(--ball)}
 #msg.bad{color:#ff8a80}
+option:disabled{color:#6f8a80}
 .empty{text-align:center;color:var(--mute);padding:10px 0 40px}
 </style>
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -121,6 +122,7 @@ textarea{min-height:80px;resize:vertical}
     </div>
     <div class="acts">
       <button class="btn go" type="submit" id="save">Text my picks</button>
+      <button class="btn ghost" type="button" id="text" hidden>Text my picks</button>
       <button class="btn ghost" type="button" id="copy">Copy picks</button>
       <span id="msg" role="status"></span>
     </div>
@@ -132,38 +134,77 @@ textarea{min-height:80px;resize:vertical}
 {
 const THEMES=TEAM.themes;
 const PLAYERS=TEAM.players;
+const API=String(TEAM.backendUrl||"").trim();
+const ACROSS=TEAM.blockSongAcrossThemes!==false;
 const OTHER="Other (type it in)";
+const WANT={id:"want",name:"What the player actually wants"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s||"").toLowerCase().replace(/\(clean\)/g,"").replace(/[^a-z0-9]/g,"");
 const $=id=>document.getElementById(id);
-const picks={};let cur=null,readOnly=false;
+const local={};let server={},taken=[],cur=null,busy=false;
 
-function filled(p){const d=picks[p.id];if(!d)return 0;let n=THEMES.filter(t=>d.songs&&d.songs[t.id]).length;if(d.want)n++;return n}
+/* ---------- picks from the server ---------- */
+function buildServer(){
+  server={};
+  for(const r of taken){
+    const d=server[r.playerId]||(server[r.playerId]={songs:{},other:{},start:{},want:""});
+    if(r.themeId==="want"){d.want=r.song;if(r.start)d.start.want=r.start;continue}
+    const t=THEMES.find(x=>x.id===r.themeId);if(!t)continue;
+    if(t.songs.includes(r.song))d.songs[t.id]=r.song;else{d.songs[t.id]=OTHER;d.other[t.id]=r.song}
+    if(r.start)d.start[t.id]=r.start;
+  }
+}
+async function loadTaken(){
+  if(!API)return true;
+  try{
+    const r=await fetch(API+(API.includes("?")?"&":"?")+"action=taken",{cache:"no-store"});
+    const j=await r.json();if(!j.ok)throw 0;
+    taken=Array.isArray(j.taken)?j.taken.map(x=>({playerId:String(x.playerId),num:x.num,themeId:String(x.themeId),song:String(x.song||""),start:String(x.start||"")})):[];
+    buildServer();$("conn").textContent="";return true;
+  }catch(_){$("conn").textContent="Couldn't reach the song list just now. You can still text your picks.";return false}
+}
+function takenBy(song,themeId){
+  const n=norm(song);if(!n)return null;
+  const hit=taken.find(r=>r.playerId!==cur&&norm(r.song)===n&&(ACROSS||r.themeId===themeId));
+  return hit?hit.num:null;
+}
+
+/* ---------- lineup ---------- */
+function source(id){return API?server[id]:local[id]}
+function filled(p){const d=source(p.id);if(!d)return 0;let n=THEMES.filter(t=>d.songs&&d.songs[t.id]).length;if(d.want)n++;return n}
 const TOTAL=THEMES.length+1;
 function renderGrid(){
-  $("grid").innerHTML=PLAYERS.map(p=>{const n=filled(p);return `<button type="button" class="tile${n===TOTAL?" done":""}" data-id="${p.id}" aria-pressed="${cur===p.id}"><div class="num">${p.num}</div><div class="nm">${esc(p.name)}</div><div class="bar"><i style="width:${Math.round(n/TOTAL*100)}%"></i></div><div class="st">${n===TOTAL?"All set":n?n+" of "+TOTAL+" picked":"No picks yet"}</div></button>`}).join("");
+  $("grid").innerHTML=PLAYERS.map(p=>{const n=filled(p);return `<button type="button" class="tile${n===TOTAL?" done":""}" data-id="${esc(p.id)}" aria-pressed="${cur===p.id}"><div class="num">${esc(p.num)}</div><div class="nm">${esc(p.name)}</div><div class="bar"><i style="width:${Math.round(n/TOTAL*100)}%"></i></div><div class="st">${n===TOTAL?"All set":n?n+" of "+TOTAL+" picked":"No picks yet"}</div></button>`}).join("");
   $("count").textContent=TEAM.season||"";
 }
+
+/* ---------- pick card ---------- */
 function yt(s){return "https://www.youtube.com/results?search_query="+encodeURIComponent(s)}
-function renderCard(){
+function renderCard(d){
   const p=PLAYERS.find(x=>x.id===cur);if(!p)return;
-  const d=picks[p.id]||{};const songs=d.songs||{},other=d.other||{},start=d.start||{};
+  d=d||{};const songs=d.songs||{},other=d.other||{},start=d.start||{};
   $("empty").hidden=true;$("card").hidden=false;
   $("cNum").textContent=p.num;$("cName").textContent=p.name;
   $("rows").innerHTML=THEMES.map(t=>{const v=songs[t.id]||"";const isO=v===OTHER;
-    return `<div class="row" style="--c:${t.c}"><label for="s_${t.id}">${esc(t.name)}</label>
-    <select id="s_${t.id}" data-t="${t.id}"><option value="">Choose a song…</option>${t.songs.map(s=>`<option${s===v?" selected":""}>${esc(s)}</option>`).join("")}<option${isO?" selected":""}>${OTHER}</option></select>
+    const opts=t.songs.map(s=>{const by=s===v?null:takenBy(s,t.id);
+      return `<option value="${esc(s)}"${s===v?" selected":""}${by!=null?" disabled":""}>${esc(s)}${by!=null?" — taken (#"+esc(by)+")":""}</option>`}).join("");
+    return `<div class="row" style="--c:${esc(t.c)}"><label for="s_${t.id}">${esc(t.name)}</label>
+    <select id="s_${t.id}" data-t="${t.id}"><option value="">Choose a song…</option>${opts}<option value="${OTHER}"${isO?" selected":""}>${OTHER}</option></select>
     <input class="other" id="o_${t.id}" placeholder="Song – Artist" maxlength="120" value="${esc(other[t.id]||"")}" ${isO?"":"hidden"}>
     <div class="at"><label for="t_${t.id}">Start at</label><input id="t_${t.id}" inputmode="numeric" placeholder="0:00" maxlength="5" value="${esc(start[t.id]||"")}"><small>min:sec</small></div>
     <a class="listen" id="l_${t.id}" href="${v&&!isO?yt(v):"#"}" target="_blank" rel="noopener" ${v&&!isO?"":"hidden"}>Hear it on YouTube</a></div>`}).join("");
   $("want").value=d.want||"";$("t_want").value=start.want||"";$("parent").value=d.parent||"";$("notes").value=d.notes||"";
-  for(const el of $("card").querySelectorAll("input,select,button[type=submit]"))el.disabled=readOnly;
-  msg(d.savedAt?"Last saved "+new Date(d.savedAt).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"","");
+  $("save").textContent=API?"Save picks":"Text my picks";$("text").hidden=!API;
+}
+function cardData(){
+  const s=API?server[cur]:null,l=local[cur]||{};
+  if(!s)return l;
+  return {songs:s.songs,other:s.other,start:s.start,want:s.want,parent:l.parent||"",notes:l.notes||""};
 }
 function fmt(v){v=String(v||"").trim();if(!v)return "";let m=0,sec=0;
   if(v.includes(":")){const [a,b]=v.split(":");m=parseInt(a,10)||0;sec=parseInt(b,10)||0}
   else{const n=parseInt(v.replace(/\D/g,""),10)||0;if(v.replace(/\D/g,"").length>2){m=Math.floor(n/100);sec=n%100}else sec=n}
   m+=Math.floor(sec/60);sec%=60;return m+":"+String(sec).padStart(2,"0")}
-$("card").addEventListener("focusout",e=>{if(e.target.id&&e.target.id.startsWith("t_"))e.target.value=fmt(e.target.value)});
 function msg(t,c){$("msg").textContent=t;$("msg").className=c||""}
 function collect(){
   const songs={},other={},start={};
@@ -171,27 +212,58 @@ function collect(){
   const tw=fmt($("t_want").value);if(tw)start.want=tw;
   return {songs,other,start,want:$("want").value.trim(),parent:$("parent").value.trim(),notes:$("notes").value.trim(),savedAt:Date.now()};
 }
-$("grid").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)return;cur=b.dataset.id;renderGrid();renderCard();$("card").scrollIntoView({behavior:"smooth",block:"start"})});
+function keepLocal(d){local[cur]=d;try{localStorage.setItem("swing_"+cur,JSON.stringify(d))}catch(_){}}
+function songOf(d,tid){const v=d.songs[tid];return v===OTHER?(d.other[tid]||""):(v||"")}
+
+/* ---------- events ---------- */
+$("card").addEventListener("focusout",e=>{if(e.target.id&&e.target.id.startsWith("t_"))e.target.value=fmt(e.target.value)});
+$("grid").addEventListener("click",async e=>{const b=e.target.closest(".tile");if(!b)return;cur=b.dataset.id;msg("");
+  renderGrid();renderCard(cardData());$("card").scrollIntoView({behavior:"smooth",block:"start"});
+  if(API&&await loadTaken()){renderGrid();renderCard(cardData())}});
 $("rows").addEventListener("change",e=>{const s=e.target.closest("select");if(!s)return;const t=s.dataset.t,isO=s.value===OTHER;
   $("o_"+t).hidden=!isO;if(isO)$("o_"+t).focus();const l=$("l_"+t);l.hidden=!s.value||isO;if(s.value&&!isO)l.href=yt(s.value)});
-$("card").addEventListener("submit",e=>{e.preventDefault();if(!cur)return;
-  const d=collect();try{localStorage.setItem("swing_"+cur,JSON.stringify(d))}catch(_){}
-  picks[cur]=d;renderGrid();const body=summary(d);
+$("card").addEventListener("submit",async e=>{e.preventDefault();if(!cur||busy)return;
+  const d=collect();keepLocal(d);
+  if(!API){sendText(d);return}
+  const p=PLAYERS.find(x=>x.id===cur);
+  const list=THEMES.map(t=>({themeId:t.id,themeName:t.name,song:songOf(d,t.id),start:d.start[t.id]||""})).filter(x=>x.song);
+  if(d.want)list.push({themeId:WANT.id,themeName:WANT.name,song:d.want,start:d.start.want||""});
+  const dupe=list.find((x,i)=>ACROSS&&list.findIndex(y=>norm(y.song)===norm(x.song))!==i);
+  if(dupe){msg("“"+dupe.song+"” is picked twice. Choose a different song for one of them.","bad");return}
+  busy=true;$("save").disabled=true;msg("Saving…");
+  try{
+    const r=await fetch(API,{method:"POST",body:JSON.stringify({action:"save",player:{id:p.id,num:p.num,name:p.name},picks:list,parent:d.parent,notes:d.notes,blockAcrossThemes:ACROSS})});
+    const j=await r.json();
+    await loadTaken();renderGrid();
+    if(j.ok){renderCard(cardData());msg("Saved! Your songs are locked in.","ok")}
+    else if(j.error==="taken"){renderCard(d);const c=(j.conflicts||[]).map(x=>"“"+x.song+"” (taken by #"+x.num+")").join(", ");msg("Someone beat you to it: "+c+". Pick another and save again.","bad")}
+    else if(j.error==="busy"){renderCard(d);msg("Lots of parents saving right now. Try again in a few seconds.","bad")}
+    else throw 0;
+  }catch(_){renderCard(d);msg("Couldn't save just now. Try again, or tap Text my picks.","bad")}
+  finally{busy=false;$("save").disabled=false}
+});
+$("text").addEventListener("click",()=>{if(cur)sendText(collect())});
+function sendText(d){
+  const body=summary(d);
   const ph=(TEAM.coachPhones||[]).map(c=>"+1"+String(c.phone).replace(/\D/g,"").slice(-10));
   const b=encodeURIComponent(body),ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
   location.href=ios?(ph.length>1?"sms:/open?addresses="+ph.join(",")+"&body="+b:"sms:"+(ph[0]||"")+"&body="+b):"sms:"+ph.join(",")+"?body="+b;
-  msg("Opening your texts… If nothing opens, tap Copy picks and text it to "+whoTo()+".","ok")});
+  msg("Opening your texts… If nothing opens, tap Copy picks and text it to "+whoTo()+".","ok");
+}
 function whoTo(){const c=TEAM.coachPhones||[];return c.length?c.map(x=>x.name+" ("+x.phone+")").join(" and "):"the coach"}
 $("copy").addEventListener("click",async()=>{
   const d=collect();try{await navigator.clipboard.writeText(summary(d));msg("Copied. Paste it into a text to "+whoTo()+".","ok")}catch(_){msg("Couldn't copy here. Long-press to select instead.","bad")}
 });
 function summary(d){const p=PLAYERS.find(x=>x.id===cur);
-  const lines=["#"+p.num+" "+p.name+" walk-up songs"].concat(THEMES.map(t=>{const v=d.songs[t.id];const at=d.start[t.id]?" (start "+d.start[t.id]+")":"";return t.name+": "+(v===OTHER?(d.other[t.id]||"Other"):(v||"—"))+at}),["What she wants: "+(d.want||"—")+(d.start.want?" (start "+d.start.want+")":"")]);
+  const lines=["#"+p.num+" "+p.name+" walk-up songs"].concat(THEMES.map(t=>{const at=d.start[t.id]?" (start "+d.start[t.id]+")":"";return t.name+": "+(songOf(d,t.id)||(d.songs[t.id]?"Other":"—"))+at}),["What she wants: "+(d.want||"—")+(d.start.want?" (start "+d.start.want+")":"")]);
   if(d.parent)lines.push("From: "+d.parent);if(d.notes)lines.push("Notes: "+d.notes);
   return lines.join("\n")}
 
-for(const p of PLAYERS){try{const v=localStorage.getItem("swing_"+p.id);if(v)picks[p.id]=JSON.parse(v)}catch(_){}}
+/* ---------- start ---------- */
+for(const p of PLAYERS){try{const v=localStorage.getItem("swing_"+p.id);if(v)local[p.id]=JSON.parse(v)}catch(_){}}
 renderGrid();
+if(API){$("count").textContent="Checking which songs are taken…";loadTaken().then(()=>renderGrid())}
+document.addEventListener("visibilitychange",async()=>{if(API&&!document.hidden&&!busy&&await loadTaken()){renderGrid()}});
 }
 </script>
 </body>

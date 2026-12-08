@@ -12,6 +12,14 @@ window.TEAM = {
     { name: "Quinn", phone: "407-451-4005" }
   ],
 
+  // Google Sheet backend (see README → "Lock songs once they're picked").
+  // Leave "" and the site just texts picks like before.
+  backendUrl: "",
+
+  // true: a song picked by one player is blocked in EVERY theme.
+  // false: it's only blocked inside the theme it was picked in.
+  blockSongAcrossThemes: true,
+
   // ---- ROSTER ------------------------------------------------
   // id: any unique short code, num: jersey number, name: shown on the tile
   players: [
