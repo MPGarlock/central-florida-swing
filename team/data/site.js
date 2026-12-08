@@ -40,7 +40,7 @@ window.SITE = {
   // Newest first. team: a team id, or "" for the whole organization.
   // date: "YYYY-MM-DD". clip: optional video link.
   highlights: [
-    { team: "12u", date: "2026-12-06", title: "Gold Bracket Champions",
-      text: "12U won the Gold Bracket.", clip: "" }
+    { team: "12u", date: "2026-12-06", title: "Gold Bracket Champions · Holiday Heatwave",
+      text: "12U won the Gold Bracket at the Holiday Heatwave – Clermont (PFX), December 5–6, 2026, in Clermont, FL.", clip: "" }
   ]
 };
