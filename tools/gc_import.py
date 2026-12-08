@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Turn a GameChanger season-stats export (CSV) into team/data/stats-<team>.js.
+Turn a GameChanger season-stats export (CSV) into data/stats-<team>.js.
 
     python3 tools/gc_import.py ~/Downloads/stats.csv --team 12u --season "Fall 2026"
 
@@ -60,7 +60,7 @@ def sections_for(rows, h):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("csv")
-    ap.add_argument("--team", required=True, help="team id from team/data/site.js, e.g. 12u")
+    ap.add_argument("--team", required=True, help="team id from data/site.js, e.g. 12u")
     ap.add_argument("--season", default="", help='e.g. "Fall 2026"')
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
@@ -94,7 +94,7 @@ def main():
         sys.exit("Found the header but no player rows.")
 
     root = pathlib.Path(__file__).resolve().parent.parent
-    dest = pathlib.Path(a.out) if a.out else root / "team" / "data" / f"stats-{a.team}.js"
+    dest = pathlib.Path(a.out) if a.out else root / "data" / f"stats-{a.team}.js"
     data = {"season": a.season, "updated": datetime.date.today().isoformat(), "players": players}
     body = json.dumps(data, indent=1, ensure_ascii=False).replace("<", "\\u003c")
     dest.write_text(
