@@ -29,3 +29,12 @@ Once this is set up, a song disappears for everyone else the moment a parent sav
 **Blocked everywhere or per theme?** `blockSongAcrossThemes` in `data.js`: `true` blocks a picked song in every theme, `false` only inside its own theme.
 
 Parents' names and notes are only visible to you (in the Sheet and on the admin page). The public site only sees which songs are taken and by which jersey number.
+
+## Team site (`/team/`)
+Live at `https://mpgarlock.github.io/swing-walkup-songs/team/`: a home page with every team and highlights, a page per team (`team.html?t=12u`), and a profile per player (`player.html?t=12u&p=p22`).
+
+- **Teams, rosters, profiles, highlights:** all in `team/data/site.js`. Fill in positions, bats/throws, grad year, bio, and add clips as `{ title: "...", url: "https://youtu.be/..." }` (YouTube links play right on the page; other links open in a new tab).
+- **Photos:** drop them in `team/photos/` and set `photo: "photos/p22.jpg"`.
+- **Stats from GameChanger:** a Staff account exports the season (web.gc.com → team → Stats → Export Stats). Then run
+  `python3 tools/gc_import.py stats.csv --team 12u --season "Fall 2026"`
+  (or send the CSV to Claude). It writes `team/data/stats-12u.js`, matched to the roster by jersey number.

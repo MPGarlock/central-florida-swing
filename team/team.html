@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swing Team</title>
+<meta name="description" content="A Central Florida Swing softball team page: roster cards with jersey numbers and key stats, team leaders, and season highlights.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Graduate&family=Barlow:wght@400;600;800&family=Barlow+Condensed:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.pc{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center}
+.ph{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#1f5a4c,var(--msu));border:3px solid var(--pink);display:grid;place-items:center;overflow:hidden;font-family:Graduate,serif;font-size:28px;color:#fff}
+.ph img{width:100%;height:100%;object-fit:cover}
+.pc h3{font-size:20px}
+.pc .pos{color:var(--mute);font-size:14px}
+.leaders{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:8px}
+.ld{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.ld small{color:var(--mute);font-size:13px}
+.ld b{display:block;font-family:"Barlow Condensed",Barlow,sans-serif;font-size:30px;line-height:1.1;color:var(--pink)}
+.ld span{font-weight:600}
+.soonbox{background:var(--panel);border:2px dashed var(--line);border-radius:18px;padding:40px 20px;text-align:center}
+.soonbox h2{font-size:32px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+<header class="hero"><div class="in" id="hero"></div></header>
+<main id="main"></main>
+<footer class="foot" id="foot"></footer>
+<script src="data/site.js"></script>
+<script src="common.js"></script>
+<script>
+{
+const {esc,q,BALL,TROPHY,date}=SW;
+const T=SW.team(q.get("t")||"12u")||SITE.teams.find(t=>t.status==="active");
+SW.nav(T.id);
+document.title=SITE.org+" "+T.name;
+document.getElementById("hero").innerHTML=BALL+`<div><h1>${esc(T.name)} <em>Swing</em></h1><p>${esc(SITE.org)}${T.season?" · "+esc(T.season):""}${T.coaches.length?" · Coach "+T.coaches.map(esc).join(", "):""}</p></div>`;
+document.getElementById("foot").textContent=SITE.org+" · "+SITE.location;
+const main=document.getElementById("main");
+
+if(T.status==="soon"||!T.roster.length){
+  main.innerHTML=`<section class="band"><div class="wrap"><div class="soonbox"><h2>${T.status==="soon"?"Coming soon":"Roster coming soon"}</h2><p class="note">The ${esc(T.name)} page is on deck. Check back soon.</p></div></div></section>`;
+}else{
+  const hl=SITE.highlights.filter(h=>h.team===T.id).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  main.innerHTML=
+   (hl.length?`<section class="band"><div class="wrap"><div class="sh"><h2>Season highlights</h2></div><div style="display:grid;gap:14px">${hl.map(h=>`<article class="champ">${TROPHY}<div><div class="k">${esc(date(h.date))}</div><h3>${esc(h.title)}</h3><p>${esc(h.text)}</p>${SW.safeUrl(h.clip)?`<p><a href="${esc(SW.safeUrl(h.clip))}" target="_blank" rel="noopener">Watch the highlight</a></p>`:""}</div></article>`).join("")}</div></div></section>`:"")+
+   `<section class="band" id="lead" hidden style="padding-top:0"><div class="wrap"><div class="sh"><h2>Team leaders</h2><span id="upd"></span></div><div class="leaders" id="leaders"></div></div></section>`+
+   `<section class="band" style="padding-top:${hl.length?0:""}"><div class="wrap"><div class="sh"><h2>Roster</h2><span>${T.roster.length} players · tap a player for her full profile</span></div><div class="grid" id="roster"></div><p class="note" id="nostats"></p></div></section>`;
+  render(null);
+  SW.loadStats(T.id).then(st=>render(st));
+}
+
+function num(v){const n=parseFloat(String(v??"").replace(/^\./,"0."));return isNaN(n)?null:n}
+function render(st){
+  const P=(st&&st.players)||{};
+  document.getElementById("roster").innerHTML=T.roster.slice().sort((a,b)=>a.num-b.num).map(p=>{
+    const s=P[String(p.num)]||{},b=s.batting||{},pi=s.pitching||{};
+    const pick=[["AVG",b.AVG],["OBP",b.OBP],["H",b.H],["RBI",b.RBI],["SB",b.SB]];
+    if(num(pi.IP))pick.push(["ERA",pi.ERA],["K",pi.SO]);
+    const has=pick.some(x=>x[1]!=null&&x[1]!=="");
+    const photo=p.photo?`<img src="${esc(p.photo)}" alt="">`:esc(p.num);
+    return `<a class="card" href="player.html?t=${esc(T.id)}&p=${esc(p.id)}"><div class="pc"><div class="ph">${photo}</div><div><h3>${esc(p.name)}</h3><div class="pos">#${esc(p.num)}${p.positions?" · "+esc(p.positions):""}${p.gradYear?" · Class of "+esc(p.gradYear):""}</div></div></div>
+      ${has?`<div class="stat">${pick.filter(x=>x[1]!=null&&x[1]!=="").map(x=>`<div><b>${esc(x[1])}</b><small>${x[0]}</small></div>`).join("")}</div>`:""}</a>`}).join("");
+  document.getElementById("nostats").textContent=st&&Object.keys(P).length?"":"Stats will show up once the GameChanger season export is added.";
+  if(!st||!Object.keys(P).length)return;
+  const lead=(sec,key,label,lowWins,minKey,min)=>{let best=null;
+    for(const p of T.roster){const s=(P[String(p.num)]||{})[sec]||{};const v=num(s[key]);if(v==null)continue;if(minKey&&(num(s[minKey])||0)<min)continue;
+      if(!best||(lowWins?v<best.v:v>best.v))best={v,raw:s[key],p}}
+    return best?`<div class="ld"><small>${label}</small><b>${esc(best.raw)}</b><span>${esc(best.p.name)} #${esc(best.p.num)}</span></div>`:""};
+  document.getElementById("leaders").innerHTML=[lead("batting","AVG","Batting average",false,"PA",10),lead("batting","OBP","On-base %",false,"PA",10),lead("batting","H","Hits"),lead("batting","RBI","RBI"),lead("batting","SB","Stolen bases"),lead("pitching","SO","Strikeouts (pitching)"),lead("pitching","ERA","ERA",true,"IP",5)].join("");
+  document.getElementById("lead").hidden=false;
+  document.getElementById("upd").textContent=[st.season,st.updated?"Updated "+date(st.updated):""].filter(Boolean).join(" · ")+" · GameChanger";
+}
+}
+</script>
+</body>
+</html>

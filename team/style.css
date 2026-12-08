@@ -1,0 +1,58 @@
+/* VOICE: proud travel-ball program, clean enough for a college coach
+   IDEA: a team's dugout banner and baseball-card profiles
+   PICTURE: jersey-number cards; the champions banner on the home page
+   COLOUR and TYPE: Michigan State green, hot pink, optic-yellow ball; Graduate + Barlow
+   LAYOUT: banner header, cards grid, profile with stat tables; one column on phones */
+:root{color-scheme:dark;--bg:#0b1f19;--panel:#12302a;--panel2:#0e2620;--line:#24493f;--ink:#f4f8f6;--mute:#a8c2b9;--pink:#ff2d95;--pinkD:#c4106a;--msu:#18453b;--ball:#e6f53a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Graduate,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+a{color:var(--pink)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.nav{background:#071510;border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.nav .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:56px}
+.nav .brand{font-family:Graduate,serif;color:#fff;text-decoration:none;margin-right:auto;font-size:18px;padding:8px 0}
+.nav .brand em{font-style:normal;color:var(--pink)}
+.nav a.t{color:var(--ink);text-decoration:none;font-weight:800;padding:10px 12px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.nav a.t:hover{background:var(--panel)}
+.nav a.t[aria-current=page]{background:var(--pink);color:#fff}
+.nav a.t.soon{color:var(--mute)}
+
+.hero{background:linear-gradient(180deg,var(--msu),var(--bg));border-bottom:6px solid var(--pink);padding:clamp(28px,5vw,56px) max(5vw,16px)}
+.hero .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:clamp(16px,3vw,32px)}
+.hero h1{font-size:clamp(32px,6vw,52px)}
+.hero h1 em{font-style:normal;color:var(--pink)}
+.hero p{margin:8px 0 0;color:var(--mute);font-size:17px}
+.ball{width:clamp(70px,12vw,110px);height:auto;flex:none}
+
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.sh h2{font-size:26px}
+.sh span{color:var(--mute);font-size:15px}
+.note{color:var(--mute);font-size:14px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{display:block;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px;color:var(--ink);text-decoration:none;transition:transform .15s,border-color .15s}
+a.card:hover{transform:translateY(-2px);border-color:var(--pink)}
+
+.champ{position:relative;overflow:hidden;background:linear-gradient(120deg,#2a0f22,#12302a 60%);border:2px solid var(--pink);border-radius:18px;padding:clamp(18px,3vw,28px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.champ svg{width:84px;height:84px}
+.champ .k{color:var(--pink);font-weight:800;font-size:14px}
+.champ h3{font-size:clamp(24px,4vw,34px);margin:4px 0}
+.champ p{margin:0;color:var(--mute)}
+
+.stat{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.stat div{min-width:52px}
+.stat b{display:block;font-family:"Barlow Condensed",Barlow,sans-serif;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat small{color:var(--mute);font-size:13px}
+
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:13px}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto;background:var(--panel2);border:1px solid var(--line);border-radius:12px}
+.foot{padding:28px max(5vw,16px) 40px;color:var(--mute);font-size:14px;text-align:center}
+@media(max-width:600px){.champ{grid-template-columns:minmax(0,1fr)}.champ svg{width:60px;height:60px}}
