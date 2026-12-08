@@ -28,6 +28,11 @@
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
+  <div class="sh"><h2>Coming up</h2></div>
+  <div id="next"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
   <div class="sh"><h2>Highlights</h2></div>
   <div class="hl" id="hl"></div>
 </div></section>
@@ -39,7 +44,10 @@
 {
 const {esc,nav,BALL,TROPHY,date}=SW;
 nav("");
-document.getElementById("hero").innerHTML=BALL+`<div><h1>Central Florida <em>Swing</em></h1><p>${esc(SITE.sport)} · ${esc(SITE.location)}</p></div>`;
+document.getElementById("hero").innerHTML=BALL+`<div><h1>Central Florida <em>Swing</em></h1><p>${esc(SITE.sport)} · ${esc(SITE.location)}</p>${SW.linkButtons(SITE.links)}</div>`;
+const all=[];for(const t of SITE.teams)for(const e of (t.schedule||[]))all.push(Object.assign({_team:t.id},e));
+const up=SW.upcoming(all).slice(0,6);
+document.getElementById("next").innerHTML=up.length?SW.eventRows(up,true):`<div class="empty-s">Upcoming tournaments will be posted here.</div>`;
 document.getElementById("where").textContent=SITE.teams.filter(t=>t.status==="active").length+" teams";
 document.getElementById("teams").innerHTML=SITE.teams.map(t=>{
   const n=t.roster.length;

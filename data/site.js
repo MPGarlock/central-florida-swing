@@ -8,15 +8,26 @@ window.SITE = {
   sport: "Fastpitch Softball",
   location: "Orlando, FL",
 
+  // Org-wide links (shown in the site footer and home page). Leave "" to hide.
+  links: { instagram: "", gamechanger: "" },
+
   // Shown on player pages for college coaches and scouts.
   contact: { name: "Matt Garlock", role: "Team contact", phone: "", email: "" },
 
   // ---- TEAMS -------------------------------------------------
   // status: "active" or "soon". Put a team's players in its roster.
+  // links: the team's GameChanger page and Instagram. Leave "" to hide.
+  // schedule: tournaments, any order. Past ones drop off automatically.
+  //   { start: "2027-01-16", end: "2027-01-17", name: "Tournament name",
+  //     location: "City, FL", url: "https://link-to-tournament" }
   teams: [
-    { id: "8u",  name: "8U",  status: "soon",   season: "", coaches: [], roster: [] },
-    { id: "10u", name: "10U", status: "active", season: "", coaches: [], roster: [] },
+    { id: "8u",  name: "8U",  status: "soon",   season: "", coaches: [], roster: [],
+      links: { gamechanger: "", instagram: "" }, schedule: [] },
+    { id: "10u", name: "10U", status: "active", season: "", coaches: [], roster: [],
+      links: { gamechanger: "", instagram: "" }, schedule: [] },
     { id: "12u", name: "12U", status: "active", season: "", coaches: ["Drew Hopple", "Randee Hopple", "Julio Parra"],
+      links: { gamechanger: "", instagram: "" },
+      schedule: [],
       // id must match the walk-up site. Leave a field "" until you have it.
       // photo: a file in photos/ (e.g. "photos/p22.jpg")
       // clips: [{ title: "Walk-off double", url: "https://youtu.be/..." }]
@@ -33,7 +44,8 @@ window.SITE = {
         { id: "p14", num: 14, name: "Savanna H.",   positions: "", bats: "", throws: "", gradYear: "", photo: "", bio: "", clips: [] },
         { id: "p8",  num: 8,  name: "Sophia P.",    positions: "", bats: "", throws: "", gradYear: "", photo: "", bio: "", clips: [] }
       ] },
-    { id: "14u", name: "14U", status: "active", season: "", coaches: [], roster: [] }
+    { id: "14u", name: "14U", status: "active", season: "", coaches: [], roster: [],
+      links: { gamechanger: "", instagram: "" }, schedule: [] }
   ],
 
   // ---- HIGHLIGHTS ---------------------------------------------

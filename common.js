@@ -41,5 +41,40 @@ window.SW = (() => {
 
   const TROPHY = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 8h24v14a12 12 0 0 1-24 0z" fill="#e6c34a"/><path d="M20 12H10v4a10 10 0 0 0 10 10M44 12h10v4a10 10 0 0 1-10 10" fill="none" stroke="#e6c34a" stroke-width="4"/><rect x="29" y="33" width="6" height="12" fill="#c9a227"/><rect x="20" y="45" width="24" height="7" rx="2" fill="#ff2d95"/><path d="M26 15l2 4 4 .6-3 3 .7 4.4L26 25l-3.7 2 .7-4.4-3-3 4-.6z" fill="#fff8d0"/></svg>`;
 
-  return { esc, q, team, BALL, TROPHY, nav, loadStats, date, youtubeId, safeUrl };
+  // ---- schedule ----
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  function upcoming(list) {
+    const t = today();
+    return (list || []).filter(e => e && e.start && (e.end || e.start) >= t).sort((a, b) => String(a.start).localeCompare(String(b.start)));
+  }
+  function when(e) {
+    const p = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, m - 1, d); };
+    const a = p(e.start), b = e.end && e.end !== e.start ? p(e.end) : null;
+    const md = { month: "short", day: "numeric" };
+    if (!b) return a.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+    if (a.getMonth() === b.getMonth()) return a.toLocaleDateString([], md) + "–" + b.getDate();
+    return a.toLocaleDateString([], md) + " – " + b.toLocaleDateString([], md);
+  }
+  function eventRows(list, showTeam) {
+    return `<ol class="sched">` + list.map(e => {
+      const u = safeUrl(e.url);
+      const tm = showTeam ? team(e._team) : null;
+      return `<li><span class="when">${esc(when(e))}</span><div><b>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(e.name)}</a>` : esc(e.name)}</b>` +
+        `<span>${tm ? esc(tm.name) + (e.location ? " · " : "") : ""}${esc(e.location || "")}</span></div></li>`;
+    }).join("") + `</ol>`;
+  }
+
+  // ---- links (GameChanger, Instagram) ----
+  const ICONS = {
+    gamechanger: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 15l3-4 3 3 4-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    instagram: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg>`
+  };
+  const LABEL = { gamechanger: "GameChanger", instagram: "Instagram" };
+  function linkButtons(links) {
+    const out = ["gamechanger", "instagram"].filter(k => safeUrl((links || {})[k])).map(k =>
+      `<a class="lk" href="${esc(safeUrl(links[k]))}" target="_blank" rel="noopener">${ICONS[k]}${LABEL[k]}</a>`);
+    return out.length ? `<div class="lks">${out.join("")}</div>` : "";
+  }
+
+  return { esc, q, team, upcoming, when, eventRows, linkButtons, BALL, TROPHY, nav, loadStats, date, youtubeId, safeUrl };
 })();
