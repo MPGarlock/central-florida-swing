@@ -48,6 +48,21 @@ window.SITE = {
       links: { gamechanger: "", instagram: "" }, schedule: [] }
   ],
 
+  // ---- TRAINING -----------------------------------------------
+  // The Training page. Newest session first is automatic.
+  // media: photos go in media/training/ ("media/training/dec-9-1.jpg").
+  //   Videos: a YouTube link, or a short .mp4 in media/training/.
+  //   { type: "photo", src: "media/training/x.jpg", caption: "" }
+  //   { type: "video", src: "https://youtu.be/...", caption: "" }
+  training: {
+    when: "Tuesday nights",
+    where: "",            // facility name, e.g. "Indoor facility, Orlando"
+    intro: "Games get the highlights. Tuesday nights are where the work happens: hitting, fielding and conditioning indoors, every week.",
+    sessions: [
+      // { date: "2026-12-08", team: "12u", title: "Hitting stations", text: "", media: [] }
+    ]
+  },
+
   // ---- HIGHLIGHTS ---------------------------------------------
   // Newest first. team: a team id, or "" for the whole organization.
   // date: "YYYY-MM-DD". clip: optional video link.

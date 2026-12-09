@@ -36,6 +36,7 @@ A home page with every team and highlights, a page per team (`team.html?t=12u`),
 - **Teams, rosters, profiles, highlights:** all in `data/site.js`. Fill in positions, bats/throws, grad year, bio, and add clips as `{ title: "...", url: "https://youtu.be/..." }` (YouTube links play right on the page; other links open in a new tab).
 - **Tournament schedule:** add events to a team's `schedule` in `data/site.js` as `{ start: "2027-01-16", end: "2027-01-17", name: "...", location: "City, FL", url: "https://..." }`. They show on the team page and in "Coming up" on the home page, and drop off once they're over.
 - **GameChanger and Instagram:** fill in `links` for the whole org or for each team. Buttons only show once a link is filled in.
+- **Training page (`training.html`):** add a session to `training.sessions` in `data/site.js` with its date, team, title and `media` (photos in `media/training/`, videos as YouTube links or short .mp4 files). Set `where` to the facility name.
 - **Photos:** drop them in `photos/` and set `photo: "photos/p22.jpg"`.
 - **Stats from GameChanger:** a Staff account exports the season (web.gc.com → team → Stats → Export Stats). Then run
   `python3 tools/gc_import.py stats.csv --team 12u --season "Fall 2026"`

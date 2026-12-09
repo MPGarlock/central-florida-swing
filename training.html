@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swing Training</title>
+<meta name="description" content="Central Florida Swing softball training: photos and videos from Tuesday night practices at our indoor facility, session by session.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Graduate&family=Barlow:wght@400;600;800&family=Barlow+Condensed:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.tag{display:inline-flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tag span{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 14px;font-weight:800;font-size:15px}
+.tag b{color:var(--pink)}
+.intro{max-width:62ch;font-size:18px;margin:0}
+.sess{margin-bottom:34px}
+.sess header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.sess h3{font-size:24px}
+.sess .d{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;font-size:18px;color:var(--pink)}
+.sess .tm{font-size:13px;font-weight:800;background:var(--msu);border-radius:999px;padding:2px 10px}
+.sess p{margin:0 0 12px;color:var(--mute);max-width:70ch}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;align-items:start}
+.gal figure{margin:0;background:var(--panel);border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.gal button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.gal .vid{grid-column:span 2}
+.gal iframe,.gal video{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.gal figcaption{padding:8px 10px;font-size:14px;color:var(--mute)}
+@media(max-width:600px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.gal .vid{grid-column:1/-1}}
+.box{background:var(--panel);border:2px dashed var(--line);border-radius:18px;padding:34px 20px;text-align:center}
+.box svg{width:120px;height:auto;margin-bottom:8px}
+.box h3{font-size:24px;margin-bottom:6px}
+.box p{margin:0;color:var(--mute)}
+dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1100px)}
+dialog::backdrop{background:rgba(0,0,0,.85)}
+dialog img{display:block;max-width:100%;max-height:82vh;border-radius:10px}
+dialog p{color:#fff;margin:10px 2px 0;font-size:15px}
+dialog .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:24px;cursor:pointer}
+</style>
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+<header class="hero"><div class="in" id="hero"></div></header>
+
+<section class="band"><div class="wrap"><p class="intro" id="intro"></p></div></section>
+<section class="band" style="padding-top:0"><div class="wrap" id="list"></div></section>
+
+<dialog id="lb"><button class="x" type="button" aria-label="Close">×</button><img id="lbImg" alt=""><p id="lbCap"></p></dialog>
+<footer class="foot" id="foot"></footer>
+<script src="data/site.js"></script>
+<script src="common.js"></script>
+<script>
+{
+const {esc,date,BALL}=SW;
+const TR=SITE.training||{sessions:[]};
+SW.nav("training");
+document.getElementById("hero").innerHTML=BALL+`<div><h1>Tuesday night <em>work</em></h1><p>${esc(SITE.org)} training</p>
+  <div class="tag">${TR.when?`<span>Every <b>${esc(TR.when.replace(/^every\s+/i,""))}</b></span>`:""}${TR.where?`<span>${esc(TR.where)}</span>`:""}</div></div>`;
+document.getElementById("intro").textContent=TR.intro||"";
+document.getElementById("foot").textContent=SITE.org+" · "+SITE.location;
+
+const local=s=>/^(media|photos)\/[\w./-]+$/.test(String(s||""))&&!String(s).includes("..");
+function item(m){
+  const cap=m.caption?`<figcaption>${esc(m.caption)}</figcaption>`:"";
+  if(m.type==="video"){
+    const id=SW.youtubeId(m.src);
+    if(id)return `<figure class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(m.caption||"Training video")}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>${cap}</figure>`;
+    if(local(m.src))return `<figure class="vid"><video src="${esc(m.src)}" controls playsinline preload="metadata"></video>${cap}</figure>`;
+    const u=SW.safeUrl(m.src);
+    return u?`<figure><a class="lk" style="margin:10px" href="${esc(u)}" target="_blank" rel="noopener">Watch video ↗</a>${cap}</figure>`:"";
+  }
+  if(!local(m.src))return "";
+  return `<figure><button type="button" data-src="${esc(m.src)}" data-cap="${esc(m.caption||"")}"><img src="${esc(m.src)}" alt="${esc(m.caption||"Training photo")}" loading="lazy"></button>${cap}</figure>`;
+}
+const S=(TR.sessions||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+const BAT=`<svg viewBox="0 0 120 70" aria-hidden="true"><rect x="8" y="30" width="96" height="12" rx="6" transform="rotate(-14 56 36)" fill="#c9a227"/><rect x="6" y="44" width="22" height="7" rx="3" transform="rotate(-14 17 47)" fill="#ff2d95"/><circle cx="100" cy="20" r="13" fill="#e6f53a"/><path d="M93 11c4 5 4 13 0 18M107 11c-4 5-4 13 0 18" fill="none" stroke="#ff2d95" stroke-width="1.6"/></svg>`;
+document.getElementById("list").innerHTML=S.length?S.map(s=>{const t=SW.team(s.team);
+  return `<article class="sess"><header><span class="d">${esc(date(s.date))}</span><h3>${esc(s.title||"Training")}</h3>${t?`<span class="tm">${esc(t.name)}</span>`:""}</header>${s.text?`<p>${esc(s.text)}</p>`:""}<div class="gal">${(s.media||[]).map(item).join("")}</div></article>`}).join("")
+ :`<div class="box">${BAT}<h3>Photos and video coming soon</h3><p>Every Tuesday night session will be posted here.</p></div>`;
+
+const lb=document.getElementById("lb");
+document.getElementById("list").addEventListener("click",e=>{const b=e.target.closest("button[data-src]");if(!b)return;
+  document.getElementById("lbImg").src=b.dataset.src;document.getElementById("lbImg").alt=b.dataset.cap||"Training photo";
+  document.getElementById("lbCap").textContent=b.dataset.cap;lb.showModal()});
+lb.addEventListener("click",e=>{if(e.target===lb||e.target.classList.contains("x"))lb.close()});
+}
+</script>
+</body>
+</html>
