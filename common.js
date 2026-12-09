@@ -11,7 +11,7 @@ window.SW = (() => {
     if (!el) return;
     el.innerHTML = `<div class="in"><a class="brand" href="index.html">Central Florida <em>Swing</em></a>` +
       SITE.teams.map(t => `<a class="t${t.status === "soon" ? " soon" : ""}" href="team.html?t=${esc(t.id)}"${t.id === current ? ' aria-current="page"' : ""}>${esc(t.name)}</a>`).join("") +
-      `<a class="t" href="walkup/index.html">Walk-up songs</a></div>`;
+      `<a class="t wu" href="walkup/index.html"><span class="lg">Walk-up songs</span><span class="sm">Walk-ups</span></a></div>`;
   }
 
   // Loads data/stats-<team>.js if it exists; resolves to that team's stats or null.
