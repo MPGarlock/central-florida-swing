@@ -77,5 +77,29 @@ window.SW = (() => {
     return out.length ? `<div class="lks">${out.join("")}</div>` : "";
   }
 
-  return { esc, q, team, upcoming, when, eventRows, linkButtons, BALL, TROPHY, nav, loadStats, date, youtubeId, safeUrl };
+  // ---- photo banner ----
+  const localFile = s => /^(media|photos)\/[\w./-]+$/.test(String(s || "")) && !String(s).includes("..");
+  function heroPhoto(src, focus) {
+    const h = document.querySelector(".hero");
+    if (!h || !localFile(src)) return;
+    h.classList.add("photo");
+    h.style.setProperty("--hero-img", `url("${src}")`);
+    if (/^[\d.]+% [\d.]+%$/.test(String(focus || ""))) h.style.setProperty("--hero-pos", focus);
+  }
+
+  // ---- highlight card ----
+  function highlightCard(h, showTeam) {
+    const t = showTeam ? team(h.team) : null;
+    const clip = safeUrl(h.clip);
+    const yt = youtubeId(h.video);
+    const vid = yt
+      ? `<div class="hv"><iframe src="https://www.youtube-nocookie.com/embed/${yt}" title="${esc(h.videoCaption || h.title)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`
+      : localFile(h.video) ? `<figure class="hv"><video src="${esc(h.video)}" ${localFile(h.poster) ? `poster="${esc(h.poster)}"` : ""} controls playsinline preload="none"></video>${h.videoCaption ? `<figcaption>${esc(h.videoCaption)}</figcaption>` : ""}</figure>` : "";
+    const pic = localFile(h.photo) ? `<img class="hp" src="${esc(h.photo)}" alt="${esc(h.title)}" loading="lazy">` : "";
+    return `<article class="champ${pic || vid ? " has-media" : ""}">${TROPHY}<div><div class="k">${t ? esc(t.name) + " · " : ""}${esc(date(h.date))}</div><h3>${esc(h.title)}</h3><p>${esc(h.text)}</p>` +
+      (clip ? `<p><a href="${esc(clip)}" target="_blank" rel="noopener">Watch the highlight</a></p>` : "") + `</div>` +
+      (pic || vid ? `<div class="hm">${pic}${vid}</div>` : "") + `</article>`;
+  }
+
+  return { esc, q, team, upcoming, heroPhoto, highlightCard, when, eventRows, linkButtons, BALL, TROPHY, nav, loadStats, date, youtubeId, safeUrl };
 })();

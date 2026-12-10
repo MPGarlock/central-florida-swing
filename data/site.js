@@ -8,6 +8,10 @@ window.SITE = {
   sport: "Fastpitch Softball",
   location: "Orlando, FL",
 
+  // Banner photo for the home page (a wide photo in media/). "" = no photo.
+  // heroFocus: which part of the photo to keep when it's cropped, e.g. "50% 45%".
+  heroPhoto: "media/hero-home.jpg", heroFocus: "50% 48%",
+
   // Org-wide links (shown in the site footer and home page). Leave "" to hide.
   links: { instagram: "", gamechanger: "" },
 
@@ -26,6 +30,7 @@ window.SITE = {
     { id: "10u", name: "10U", status: "active", season: "", coaches: [], roster: [],
       links: { gamechanger: "", instagram: "" }, schedule: [] },
     { id: "12u", name: "12U", status: "active", season: "", coaches: ["Drew Hopple", "Randee Hopple", "Julio Parra"],
+      heroPhoto: "media/hero-12u.jpg", heroFocus: "50% 48%",
       links: { gamechanger: "", instagram: "" },
       schedule: [],
       // id must match the walk-up site. Leave a field "" until you have it.
@@ -68,6 +73,10 @@ window.SITE = {
   // date: "YYYY-MM-DD". clip: optional video link.
   highlights: [
     { team: "12u", date: "2026-12-06", title: "Gold Bracket Champions · Holiday Heatwave",
-      text: "12U won the Gold Bracket at the Holiday Heatwave – Clermont (PFX), December 5–6, 2026, in Clermont, FL.", clip: "" }
+      text: "12U won the Gold Bracket at the Holiday Heatwave – Clermont (PFX), December 5–6, 2026, in Clermont, FL.", clip: "",
+      // photo: a picture in media/. video: an .mp4 in media/ (poster = its preview image) or a YouTube link.
+      photo: "media/highlights/gold-bracket-flex.jpg",
+      video: "media/highlights/gold-bracket-rings.mp4", poster: "media/highlights/gold-bracket-rings.jpg",
+      videoCaption: "Ring ceremony and handshake line" }
   ]
 };

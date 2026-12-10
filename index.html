@@ -45,6 +45,7 @@
 const {esc,nav,BALL,TROPHY,date}=SW;
 nav("");
 document.getElementById("hero").innerHTML=BALL+`<div><h1>Central Florida <em>Swing</em></h1><p>${esc(SITE.sport)} · ${esc(SITE.location)}</p>${SW.linkButtons(SITE.links)}</div>`;
+SW.heroPhoto(SITE.heroPhoto,SITE.heroFocus);
 const all=[];for(const t of SITE.teams)for(const e of (t.schedule||[]))all.push(Object.assign({_team:t.id},e));
 const up=SW.upcoming(all).slice(0,6);
 document.getElementById("next").innerHTML=up.length?SW.eventRows(up,true):`<div class="empty-s">Upcoming tournaments will be posted here.</div>`;
@@ -54,8 +55,7 @@ document.getElementById("teams").innerHTML=SITE.teams.map(t=>{
   const sub=t.status==="soon"?"Coming soon":n?n+" players":"Roster coming soon";
   return `<a class="card tm${t.status==="soon"?" soon":""}" href="team.html?t=${esc(t.id)}"><span class="pill">${t.status==="soon"?"Coming soon":"Active"}</span><span class="age">${esc(t.name)}</span><span class="sub">${esc(sub)}${t.season?" · "+esc(t.season):""}</span></a>`}).join("");
 const hl=SITE.highlights.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-document.getElementById("hl").innerHTML=hl.length?hl.map(h=>{const t=SW.team(h.team);
-  return `<article class="champ">${TROPHY}<div><div class="k">${t?esc(t.name)+" · ":""}${esc(date(h.date))}</div><h3>${esc(h.title)}</h3><p>${esc(h.text)}</p>${SW.safeUrl(h.clip)?`<p><a href="${esc(SW.safeUrl(h.clip))}" target="_blank" rel="noopener">Watch the highlight</a></p>`:""}</div></article>`}).join(""):`<p class="note">Highlights will show up here.</p>`;
+document.getElementById("hl").innerHTML=hl.length?hl.map(h=>SW.highlightCard(h,true)).join(""):`<p class="note">Highlights will show up here.</p>`;
 document.getElementById("foot").textContent=SITE.org+" · "+SITE.location;
 }
 </script>
