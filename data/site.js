@@ -45,7 +45,7 @@ window.SITE = {
         { start: "2026-12-12", end: "2026-12-13", name: "SFP Customer Appreciation – Longwood (Soldiers Creek)",
           location: "Soldiers Creek Sports Complex, Longwood, FL", url: "",
           games: [
-            { date: "2026-12-12", time: "8:00 AM", opponent: "OSP Gorilla Queens 12U", field: "Field 4" },
+            { date: "2026-12-12", time: "12:30 PM", opponent: "OSP Gorilla Queens 12U", field: "Field 5" },
             { date: "2026-12-12", time: "9:30 AM", opponent: "EA Bulldogs 12U Bontrager", field: "Field 2" }
           ] }
       ],
