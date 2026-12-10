@@ -23,16 +23,32 @@ window.SITE = {
   // links: the team's GameChanger page and Instagram. Leave "" to hide.
   // schedule: tournaments, any order. Past ones drop off automatically.
   //   { start: "2027-01-16", end: "2027-01-17", name: "Tournament name",
-  //     location: "City, FL", url: "https://link-to-tournament" }
+  //     location: "City, FL", url: "https://link-to-tournament",
+  //     games: [{ date: "2027-01-16", time: "8:00 AM", opponent: "Team name", field: "Field 4" }] }
   teams: [
     { id: "8u",  name: "8U",  status: "soon",   season: "", coaches: [], roster: [],
       links: { gamechanger: "", instagram: "" }, schedule: [] },
     { id: "10u", name: "10U", status: "active", season: "", coaches: [], roster: [],
-      links: { gamechanger: "", instagram: "" }, schedule: [] },
+      links: { gamechanger: "", instagram: "" },
+      schedule: [
+        { start: "2026-12-12", end: "2026-12-13", name: "SFP Customer Appreciation – Longwood (Soldiers Creek)",
+          location: "Soldiers Creek Sports Complex, Longwood, FL", url: "",
+          games: [
+            { date: "2026-12-12", time: "2:00 PM", opponent: "DirtDogs", field: "Field 3" },
+            { date: "2026-12-12", time: "3:30 PM", opponent: "Windermere Wildfire 10u - Cook", field: "Field 5" }
+          ] }
+      ] },
     { id: "12u", name: "12U", status: "active", season: "", coaches: ["Drew Hopple", "Randee Hopple", "Julio Parra"],
       heroPhoto: "media/hero-12u.jpg", heroFocus: "50% 48%",
       links: { gamechanger: "", instagram: "" },
-      schedule: [],
+      schedule: [
+        { start: "2026-12-12", end: "2026-12-13", name: "SFP Customer Appreciation – Longwood (Soldiers Creek)",
+          location: "Soldiers Creek Sports Complex, Longwood, FL", url: "",
+          games: [
+            { date: "2026-12-12", time: "8:00 AM", opponent: "OSP Gorilla Queens 12U", field: "Field 4" },
+            { date: "2026-12-12", time: "9:30 AM", opponent: "EA Bulldogs 12U Bontrager", field: "Field 2" }
+          ] }
+      ],
       // id must match the walk-up site. Leave a field "" until you have it.
       // photo: a file in photos/ (e.g. "photos/p22.jpg")
       // clips: [{ title: "Walk-off double", url: "https://youtu.be/..." }]
@@ -50,7 +66,15 @@ window.SITE = {
         { id: "p8",  num: 8,  name: "Sophia P.",    positions: "", bats: "", throws: "", gradYear: "", photo: "", bio: "", clips: [] }
       ] },
     { id: "14u", name: "14U", status: "active", season: "", coaches: [], roster: [],
-      links: { gamechanger: "", instagram: "" }, schedule: [] }
+      links: { gamechanger: "", instagram: "" },
+      schedule: [
+        { start: "2026-12-12", end: "2026-12-13", name: "SFP Customer Appreciation – Longwood (Soldiers Creek)",
+          location: "Soldiers Creek Sports Complex, Longwood, FL", url: "",
+          games: [
+            { date: "2026-12-12", time: "9:30 AM", opponent: "Auburndale Aftershock", field: "Field 6" },
+            { date: "2026-12-12", time: "11:00 AM", opponent: "Dr. Phillips Impact 14u", field: "Field 6" }
+          ] }
+      ] }
   ],
 
   // ---- TRAINING -----------------------------------------------

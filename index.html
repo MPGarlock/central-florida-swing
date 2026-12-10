@@ -48,7 +48,7 @@ document.getElementById("hero").innerHTML=BALL+`<div><h1>Central Florida <em>Swi
 SW.heroPhoto(SITE.heroPhoto,SITE.heroFocus);
 const all=[];for(const t of SITE.teams)for(const e of (t.schedule||[]))all.push(Object.assign({_team:t.id},e));
 const up=SW.upcoming(all).slice(0,6);
-document.getElementById("next").innerHTML=up.length?SW.eventRows(up,true):`<div class="empty-s">Upcoming tournaments will be posted here.</div>`;
+document.getElementById("next").innerHTML=up.length?SW.eventRows(up,true,true):`<div class="empty-s">Upcoming tournaments will be posted here.</div>`;
 document.getElementById("where").textContent=SITE.teams.filter(t=>t.status==="active").length+" teams";
 document.getElementById("teams").innerHTML=SITE.teams.map(t=>{
   const n=t.roster.length;

@@ -56,12 +56,19 @@ window.SW = (() => {
     if (a.getMonth() === b.getMonth()) return a.toLocaleDateString([], md) + "–" + b.getDate();
     return a.toLocaleDateString([], md) + " – " + b.toLocaleDateString([], md);
   }
-  function eventRows(list, showTeam) {
+  const mins = t => { const m = String(t || "").match(/(\d+):(\d+)\s*(AM|PM)/i); if (!m) return 9999; let h = +m[1] % 12; if (/pm/i.test(m[3])) h += 12; return h * 60 + +m[2]; };
+  function eventRows(list, showTeam, compact) {
     return `<ol class="sched">` + list.map(e => {
       const u = safeUrl(e.url);
       const tm = showTeam ? team(e._team) : null;
+      const games = (e.games || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || mins(a.time) - mins(b.time));
+      const day = d => { const [y, m, dd] = String(d).split("-").map(Number); return y ? new Date(y, m - 1, dd).toLocaleDateString([], { weekday: "short" }) : ""; };
+      const gl = !games.length ? "" : compact
+        ? `<span class="g1">First game ${esc(day(games[0].date))} ${esc(games[0].time || "")}${games[0].field ? " · " + esc(games[0].field) : ""}</span>`
+        : `<ul class="games">` + games.map(g => `<li><span class="gt">${esc(day(g.date))} ${esc(g.time || "TBD")}</span><span class="go">vs ${esc(g.opponent || "TBD")}</span>${g.field ? `<span class="gf">${esc(g.field)}</span>` : ""}</li>`).join("") +
+          (e.end && e.end !== e.start ? `<li class="more">Bracket games follow · times posted after pool play</li>` : "") + `</ul>`;
       return `<li><span class="when">${esc(when(e))}</span><div><b>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(e.name)}</a>` : esc(e.name)}</b>` +
-        `<span>${tm ? esc(tm.name) + (e.location ? " · " : "") : ""}${esc(e.location || "")}</span></div></li>`;
+        `<span>${tm ? esc(tm.name) + (e.location ? " · " : "") : ""}${esc(e.location || "")}</span>${gl}</div></li>`;
     }).join("") + `</ol>`;
   }
 
