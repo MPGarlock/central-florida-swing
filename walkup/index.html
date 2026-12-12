@@ -86,11 +86,28 @@ button,select,input,textarea{font:inherit;color:inherit}
 .st{font-size:13px;color:var(--mute);margin-top:5px}
 .done .st{color:var(--ball)}
 .note{font-size:14px;color:var(--mute);margin-top:12px}
+.tile.mine{border-color:var(--lime)}
+.tile .yo{position:absolute;top:10px;right:10px;font-size:12px;font-weight:800;background:var(--lime);color:#fff;border-radius:999px;padding:2px 8px}
+.tile .lk{position:absolute;top:10px;right:12px;width:14px;height:14px;opacity:.55}
+.codebox{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;background:var(--panel);border:2px dashed var(--line);border-radius:14px;padding:12px 14px}
+.codebox label{font-weight:800;font-size:15px;margin-right:auto}
+.codebox input{width:150px;text-transform:uppercase;letter-spacing:.06em;font-size:16px;background:#081612;border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;color:var(--ink)}
+.codebox button{border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:800;background:var(--lime);color:#fff;cursor:pointer;font-family:inherit;font-size:16px}
+.codebox small{flex-basis:100%;color:var(--mute);font-size:13px}
+.locked{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:22px;max-width:760px;margin:0 auto;text-align:center}
+.locked h3{font-family:Graduate,serif;font-weight:400;font-size:24px;margin:0 0 6px}
+.locked p{margin:0;color:var(--mute)}
 </style>
 <section class="band"><div class="wrap">
   <div class="lh"><h2>Lineup card</h2><span id="count"></span></div>
   <div class="grid" id="grid"></div>
   <p class="note" id="conn"></p>
+  <form class="codebox" id="codebox" hidden>
+    <label for="code">Have a family code?</label>
+    <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" maxlength="9">
+    <button type="submit">Unlock</button>
+    <small id="codemsg">Each family gets a private link or code from the coach to pick songs for their player.</small>
+  </form>
 </div></section>
 
 <style>
@@ -127,6 +144,7 @@ option:disabled{color:#6f8a80}
 </style>
 <section class="band" style="padding-top:0"><div class="wrap">
   <p class="empty" id="empty">Pick a jersey above to choose songs.</p>
+  <div class="locked" id="locked" hidden><h3 id="lockedH"></h3><p>Picks for this player are locked. Use the private link the coach texted your family, or enter your family code above.</p></div>
   <form class="card" id="card" hidden>
     <div class="ch"><span class="num" id="cNum"></span><h2 id="cName"></h2></div>
     <div id="rows"></div>
@@ -160,6 +178,27 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const norm=s=>String(s||"").toLowerCase().replace(/\(clean\)/g,"").replace(/[^a-z0-9]/g,"");
 const $=id=>document.getElementById(id);
 const local={};let server={},taken=[],cur=null,busy=false;
+/* ---------- family links (light lock) ---------- */
+const LOCKS=PLAYERS.some(p=>p.lock);
+const mine=new Set();
+function sha256hex(str){ /* small SHA-256 for browsers without crypto.subtle */
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const b=new TextEncoder().encode(str),l=b.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(b);m[l]=0x80;
+  const bits=l*8;for(let i=0;i<4;i++)m[n-1-i]=(bits>>>(i*8))&255;
+  let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const w=new Uint32Array(64);const r=(x,y)=>(x>>>y)|(x<<(32-y));
+  for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)w[i]=(m[o+i*4]<<24)|(m[o+i*4+1]<<16)|(m[o+i*4+2]<<8)|m[o+i*4+3];
+    for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+    let [a,bb,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+w[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&bb)^(a&c)^(bb&c)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
+    H=H.map((x,i)=>(x+[a,bb,c,d,e,f,g,h][i])|0)}
+  return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("");
+}
+const cleanCode=k=>String(k||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+function tryCode(pid,code){const p=PLAYERS.find(x=>x.id===pid);return !!(p&&p.lock&&cleanCode(code).length===8&&sha256hex(pid+":"+cleanCode(code))===p.lock)}
+function remember(){try{localStorage.setItem("swing_mine",JSON.stringify([...mine].map(id=>[id,keys[id]])))}catch(_){}}
+const keys={};
+function unlock(pid,code){if(tryCode(pid,code)){mine.add(pid);keys[pid]=cleanCode(code);remember();return true}return false}
+const canPick=id=>!LOCKS||mine.has(id);
 
 /* ---------- picks from the server ---------- */
 function buildServer(){
@@ -192,7 +231,7 @@ function source(id){return API?server[id]:local[id]}
 function filled(p){const d=source(p.id);if(!d)return 0;let n=THEMES.filter(t=>d.songs&&d.songs[t.id]).length;if(d.want)n++;return n}
 const TOTAL=THEMES.length+1;
 function renderGrid(){
-  $("grid").innerHTML=PLAYERS.map(p=>{const n=filled(p);return `<button type="button" class="tile${n===TOTAL?" done":""}" data-id="${esc(p.id)}" aria-pressed="${cur===p.id}"><div class="num">${esc(p.num)}</div><div class="nm">${esc(p.name)}</div><div class="bar"><i style="width:${Math.round(n/TOTAL*100)}%"></i></div><div class="st">${n===TOTAL?"All set":n?n+" of "+TOTAL+" picked":"No picks yet"}</div></button>`}).join("");
+  $("grid").innerHTML=PLAYERS.map(p=>{const n=filled(p);const yo=LOCKS&&mine.has(p.id);return `<button type="button" class="tile${n===TOTAL?" done":""}${yo?" mine":""}" data-id="${esc(p.id)}" aria-pressed="${cur===p.id}">${yo?`<span class="yo">Your player</span>`:LOCKS?`<svg class="lk" viewBox="0 0 16 16" aria-label="Locked"><rect x="3" y="7" width="10" height="8" rx="2" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>`:""}<div class="num">${esc(p.num)}</div><div class="nm">${esc(p.name)}</div><div class="bar"><i style="width:${Math.round(n/TOTAL*100)}%"></i></div><div class="st">${n===TOTAL?"All set":n?n+" of "+TOTAL+" picked":"No picks yet"}</div></button>`}).join("");
   $("count").textContent=TEAM.season||"";
 }
 
@@ -236,11 +275,14 @@ function songOf(d,tid){const v=d.songs[tid];return v===OTHER?(d.other[tid]||""):
 /* ---------- events ---------- */
 $("card").addEventListener("focusout",e=>{if(e.target.id&&e.target.id.startsWith("t_"))e.target.value=fmt(e.target.value)});
 $("grid").addEventListener("click",async e=>{const b=e.target.closest(".tile");if(!b)return;cur=b.dataset.id;msg("");
-  renderGrid();renderCard(cardData());$("card").scrollIntoView({behavior:"smooth",block:"start"});
+  renderGrid();
+  if(!canPick(cur)){const p=PLAYERS.find(x=>x.id===cur);$("card").hidden=true;$("empty").hidden=true;$("locked").hidden=false;$("lockedH").textContent="#"+p.num+" "+p.name;$("locked").scrollIntoView({behavior:"smooth",block:"center"});return}
+  $("locked").hidden=true;
+  renderCard(cardData());$("card").scrollIntoView({behavior:"smooth",block:"start"});
   if(API&&await loadTaken()){renderGrid();renderCard(cardData())}});
 $("rows").addEventListener("change",e=>{const s=e.target.closest("select");if(!s)return;const t=s.dataset.t,isO=s.value===OTHER;
   $("o_"+t).hidden=!isO;if(isO)$("o_"+t).focus();const l=$("l_"+t);l.hidden=!s.value||isO;if(s.value&&!isO)l.href=yt(s.value)});
-$("card").addEventListener("submit",async e=>{e.preventDefault();if(!cur||busy)return;
+$("card").addEventListener("submit",async e=>{e.preventDefault();if(!cur||busy||!canPick(cur))return;
   const d=collect();keepLocal(d);
   if(!API){sendText(d);return}
   const p=PLAYERS.find(x=>x.id===cur);
@@ -260,7 +302,7 @@ $("card").addEventListener("submit",async e=>{e.preventDefault();if(!cur||busy)r
   }catch(_){renderCard(d);msg("Couldn't save just now. Try again, or tap Text my picks.","bad")}
   finally{busy=false;$("save").disabled=false}
 });
-$("text").addEventListener("click",()=>{if(cur)sendText(collect())});
+$("text").addEventListener("click",()=>{if(cur&&canPick(cur))sendText(collect())});
 function sendText(d){
   const body=summary(d);
   const ph=(TEAM.coachPhones||[]).map(c=>"+1"+String(c.phone).replace(/\D/g,"").slice(-10));
@@ -279,7 +321,21 @@ function summary(d){const p=PLAYERS.find(x=>x.id===cur);
 
 /* ---------- start ---------- */
 for(const p of PLAYERS){try{const v=localStorage.getItem("swing_"+p.id);if(v)local[p.id]=JSON.parse(v)}catch(_){}}
+if(LOCKS){
+  try{for(const [id,k] of JSON.parse(localStorage.getItem("swing_mine")||"[]"))unlock(id,k)}catch(_){}
+  const qs=new URLSearchParams(location.search),qp=qs.get("p"),qk=qs.get("k");
+  if(qp&&qk){
+    if(!unlock(qp,qk))$("conn").textContent="That family link didn't work. Ask the coach for a new one, or enter your code below.";
+    qs.delete("k");history.replaceState(null,"",location.pathname+(qs.toString()?"?"+qs:"")+location.hash);
+  }
+  $("codebox").hidden=false;
+  $("codebox").addEventListener("submit",e=>{e.preventDefault();const c=$("code").value;
+    const hit=PLAYERS.find(p=>unlock(p.id,c));
+    $("codemsg").textContent=hit?"Unlocked #"+hit.num+" "+hit.name.replace(/\.$/,"")+". Tap her jersey to pick songs.":"That code didn't match. Check it and try again.";
+    if(hit){$("code").value="";renderGrid()}});
+}
 renderGrid();
+if(LOCKS&&mine.size===1){const only=[...mine][0];const t=document.querySelector('.tile[data-id="'+only+'"]');if(t)t.click()}
 if(API){$("count").textContent="Checking which songs are taken…";loadTaken().then(()=>renderGrid())}
 document.addEventListener("visibilitychange",async()=>{if(API&&!document.hidden&&!busy&&await loadTaken()){renderGrid()}});
 }

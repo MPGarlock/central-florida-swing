@@ -23,17 +23,17 @@ window.TEAM = {
   // ---- ROSTER ------------------------------------------------
   // id: any unique short code, num: jersey number, name: shown on the tile
   players: [
-    { id: "p22", num: 22, name: "Sawyer G." },
-    { id: "p1",  num: 1,  name: "Alondra F." },
-    { id: "p13", num: 13, name: "Amaya F." },
-    { id: "p9",  num: 9,  name: "Elizabeth H." },
-    { id: "p57", num: 57, name: "Ella L." },
-    { id: "p32", num: 32, name: "Jayleen S." },
-    { id: "p26", num: 26, name: "Lillian W." },
-    { id: "p88", num: 88, name: "Luna G." },
-    { id: "p29", num: 29, name: "Mikah B." },
-    { id: "p14", num: 14, name: "Savanna H." },
-    { id: "p8",  num: 8,  name: "Sophia P." }
+    { id: "p22", num: 22, name: "Sawyer G.", lock: "9c79bb6f65fc998c339b4976d6349f300d66ce7cee98a7f4671c0b32941a1a9f" },
+    { id: "p1",  num: 1,  name: "Alondra F.", lock: "06c35d49cdf587b5d833cdbccdbdb469e1954f1d7d8d30f1cb6e526ecc20beef" },
+    { id: "p13", num: 13, name: "Amaya F.", lock: "42825d2cdba16e02d5c5079fe6543b2a0442a7f4409023e800b9fdc91ddf4782" },
+    { id: "p9",  num: 9,  name: "Elizabeth H.", lock: "3c9ca87161c8d75192757c9b1ed775cf5449da82b8fc6fbb40dd3d972b2c2fa6" },
+    { id: "p57", num: 57, name: "Ella L.", lock: "810a3f9d6af590a60793f9cb98dd9b3ca4f34d7605fd41a3c43c966203516998" },
+    { id: "p32", num: 32, name: "Jayleen S.", lock: "3c2707718571a2bf8ce1ebf03ecb3547f990bab8cbf14515d49e0420af46f9ce" },
+    { id: "p26", num: 26, name: "Lillian W.", lock: "e725287507928e151cfd5c4cc76510ed1b2930862bc5336c5b727aa84c5675b9" },
+    { id: "p88", num: 88, name: "Luna G.", lock: "aa4d9d85356d75eaf15c778b9efb27e720e9bc43d0f329faf84c0137da644db4" },
+    { id: "p29", num: 29, name: "Mikah B.", lock: "9a2864e13e0b4f62a8385a525ac52c31913f1abcd7804f84742e4577e28ebaa3" },
+    { id: "p14", num: 14, name: "Savanna H.", lock: "b51c1f0ffab52bcc83b17f37607ec574b923186b95932443fc001bed002826fe" },
+    { id: "p8",  num: 8,  name: "Sophia P.", lock: "70e68efdfa9eb308f6c950812b01151d1f505e33de01d53dad321e1123f88606" }
   ],
 
   // ---- THEMES ------------------------------------------------

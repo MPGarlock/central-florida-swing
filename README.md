@@ -14,6 +14,13 @@ Everything you'd change lives in **`walkup/data.js`**:
 Edit `walkup/data.js` right on GitHub (pencil icon) and commit. The live page updates in a minute or two.
 
 
+### Family links (who can pick for which player)
+Each family gets a private link like `https://centralfloridaswing.com/walkup/?p=p22&k=ABCD-EFGH` (or types the code into "Have a family code?"). Without it, a player's card is view-only.
+- Make links for everyone: `python3 tools/family_links.py --out ~/family-links.csv`
+- New link for one family (their old one stops working): `python3 tools/family_links.py --out ~/new.csv --player p22`
+- Only a fingerprint of each code is stored in `walkup/data.js`; keep the CSV of links private and out of the repo.
+- This is a light lock (it runs in the browser). The server-checked version is planned in ROADMAP.md.
+
 ### Lock songs once they're picked (Google Sheet backend)
 Once this is set up, a song disappears for everyone else the moment a parent saves it, every pick lands in one Google Sheet, and `admin.html` has reset buttons. Until `backendUrl` is filled in, the site keeps texting picks like before.
 
