@@ -1,0 +1,6 @@
+{
+  "note": "Channels to pull game film from. Only titles matching 'match' are kept. 'team' puts every match on that team's page (this group has moved up from 10U to 12U). tools/yt_sync.py reads this.",
+  "channels": [
+    { "id": "UCL64GcbVxI9ApP_Tv5b11bQ", "name": "Darryl W", "match": "\\bcf\\s*swi\\w*g\\b", "team": "12u" }
+  ]
+}

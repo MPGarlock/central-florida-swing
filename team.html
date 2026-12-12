@@ -49,9 +49,16 @@ if(T.status==="soon"||!T.roster.length){
    (hl.length?`<section class="band"><div class="wrap"><div class="sh"><h2>Season highlights</h2></div><div style="display:grid;gap:14px">${hl.map(h=>SW.highlightCard(h,false)).join("")}</div></div></section>`:"")+
    `<section class="band" style="padding-top:${hl.length?0:""}"><div class="wrap"><div class="sh"><h2>Upcoming tournaments</h2></div>${(()=>{const up=SW.upcoming(T.schedule);return up.length?SW.eventRows(up):`<div class="empty-s">Next tournaments will be posted here.</div>`})()}</div></section>`+
    `<section class="band" id="lead" hidden style="padding-top:0"><div class="wrap"><div class="sh"><h2>Team leaders</h2><span id="upd"></span></div><div class="leaders" id="leaders"></div></div></section>`+
+   `<section class="band" id="film" hidden style="padding-top:0"><div class="wrap"><div class="sh"><h2>Game film</h2><span id="filmN"></span></div><div id="filmList"></div></div></section>`+
    `<section class="band" style="padding-top:0"><div class="wrap"><div class="sh"><h2>Roster</h2><span>${T.roster.length} players · tap a player for her full profile</span></div><div class="grid" id="roster"></div><p class="note" id="nostats"></p></div></section>`;
   render(null);
   SW.loadStats(T.id).then(st=>render(st));
+  SW.loadFilm(T.id).then(list=>{
+    if(!list.length)return;
+    document.getElementById("film").hidden=false;
+    document.getElementById("filmN").textContent=list.length+" games on YouTube";
+    document.getElementById("filmList").innerHTML=SW.filmGroups(list);
+  });
 }
 
 function num(v){const n=parseFloat(String(v??"").replace(/^\./,"0."));return isNaN(n)?null:n}

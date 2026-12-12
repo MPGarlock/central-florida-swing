@@ -39,6 +39,7 @@ A home page with every team and highlights, a page per team (`team.html?t=12u`),
 - **Training page (`training.html`):** add a session to `training.sessions` in `data/site.js` with its date, team, title and `media` (photos in `media/training/`, videos as YouTube links or short .mp4 files). Set `where` to the facility name.
 - **Banner photos:** set `heroPhoto` (and `heroFocus` to pick which part stays in view) for the site or a team in `data/site.js`. Use a wide photo in `media/`, about 1800px.
 - **Highlight photo/video:** a highlight can have `photo`, and `video` (an .mp4 in `media/highlights/` with a `poster` image, or a YouTube link). Keep videos under ~20 MB.
+- **Game film:** `data/youtube.json` lists YouTube channels and a title filter (only "CF Swing" games are kept). A GitHub Action (`.github/workflows/youtube-sync.yml`) checks every 6 hours and adds new games to `data/videos.json`, which show under "Game film" on the team page. Run it by hand from the repo's Actions tab → "Sync game film from YouTube" → Run workflow.
 - **Photos:** drop them in `photos/` and set `photo: "photos/p22.jpg"`.
 - **Stats from GameChanger:** a Staff account exports the season (web.gc.com → team → Stats → Export Stats). Then run
   `python3 tools/gc_import.py stats.csv --team 12u --season "Fall 2026"`

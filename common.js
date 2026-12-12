@@ -108,5 +108,41 @@ window.SW = (() => {
       (pic || vid ? `<div class="hm">${pic}${vid}</div>` : "") + `</article>`;
   }
 
-  return { esc, q, team, upcoming, heroPhoto, highlightCard, when, eventRows, linkButtons, BALL, TROPHY, nav, loadStats, date, youtubeId, safeUrl };
+  // ---- game film (data/videos.json, filled by tools/yt_sync.py) ----
+  function loadFilm(teamId) {
+    return fetch("data/videos.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : { videos: [] })
+      .then(j => (j.videos || []).filter(v => v.team === teamId && /^[\w-]{11}$/.test(v.id) && v.date))
+      .catch(() => []);
+  }
+  const dur = s => { const m = String(s || "").match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/); if (!m) return ""; const h = +(m[1] || 0), mi = +(m[2] || 0), se = +(m[3] || 0); return h ? `${h}:${String(mi).padStart(2, "0")}:${String(se).padStart(2, "0")}` : `${mi}:${String(se).padStart(2, "0")}`; };
+  const dd = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  function filmGroups(list) {
+    const vids = list.slice().sort((a, b) => b.date.localeCompare(a.date) || String(b.game).localeCompare(String(a.game), undefined, { numeric: true }));
+    const groups = [];
+    for (const v of vids) {
+      const g = groups[groups.length - 1];
+      if (g && (dd(g.start) - dd(v.date)) / 864e5 <= 2) { g.items.push(v); g.start = v.date; }
+      else groups.push({ start: v.date, end: v.date, items: [v] });
+    }
+    return groups.map((g, i) => {
+      const a = dd(g.start), b = dd(g.end), md = { month: "short", day: "numeric" };
+      const label = g.start === g.end ? a.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })
+        : a.toLocaleDateString([], md) + "–" + (a.getMonth() === b.getMonth() ? b.getDate() : b.toLocaleDateString([], md)) + ", " + b.getFullYear();
+      const items = g.items.slice().sort((x, y) => x.date.localeCompare(y.date) || String(x.game).localeCompare(String(y.game), undefined, { numeric: true }));
+      const champ = items.some(v => /champ/i.test(v.game));
+      return `<details class="film"${i === 0 ? " open" : ""}><summary><b>${esc(label)}</b><span>${items.length} game${items.length > 1 ? "s" : ""}${champ ? " · Championship" : ""}</span></summary><div class="fg">` +
+        items.map(v => `<button type="button" class="fv" data-yt="${esc(v.id)}" aria-label="Play ${esc(v.game || "game")}, ${esc(dd(v.date).toDateString())}"><span class="th"><img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" loading="lazy"><i aria-hidden="true"></i>${v.duration ? `<em>${esc(dur(v.duration))}</em>` : ""}</span>` +
+          `<span class="fl"><b>${esc(v.game || "Game")}</b> · ${esc(dd(v.date).toLocaleDateString([], { weekday: "short" }))}${v.age && v.age.toLowerCase() !== v.team ? ` · as ${esc(v.age)}` : ""}</span></button>`).join("") + `</div></details>`;
+    }).join("");
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("button.fv[data-yt]");
+    if (!b || !/^[\w-]{11}$/.test(b.dataset.yt)) return;
+    const f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + b.dataset.yt + "?autoplay=1&rel=0";
+    f.title = b.getAttribute("aria-label") || "Game video"; f.allow = "autoplay; encrypted-media; picture-in-picture"; f.allowFullscreen = true;
+    b.querySelector(".th").replaceWith(f);
+  });
+
+  return { esc, q, team, upcoming, heroPhoto, highlightCard, loadFilm, filmGroups, when, eventRows, linkButtons, BALL, TROPHY, nav, loadStats, date, youtubeId, safeUrl };
 })();
