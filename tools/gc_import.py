@@ -84,6 +84,9 @@ def main():
             if sec in KEEP and col in KEEP[sec] and j < len(r) and col not in out[sec]:
                 v = r[j].strip()
                 if v not in ("", "-", "N/A"):
+                    if col in ("ERA", "WHIP"):
+                        try: v = f"{float(v):.2f}"
+                        except ValueError: pass
                     out[sec][col] = v
         # keep the order from KEEP
         players[str(int(num)) if num.isdigit() else num] = {
