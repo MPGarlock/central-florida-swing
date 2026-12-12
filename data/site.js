@@ -13,7 +13,7 @@ window.SITE = {
   heroPhoto: "media/hero-home.jpg", heroFocus: "50% 48%",
 
   // Org-wide links (shown in the site footer and home page). Leave "" to hide.
-  links: { instagram: "", gamechanger: "" },
+  links: { instagram: "https://www.instagram.com/cfl_swing_sb/", gamechanger: "" },
 
   // Shown on player pages for college coaches and scouts.
   contact: { name: "Matt Garlock", role: "Team contact", phone: "", email: "" },
@@ -29,7 +29,7 @@ window.SITE = {
     { id: "8u",  name: "8U",  status: "soon",   season: "", coaches: [], roster: [],
       links: { gamechanger: "", instagram: "" }, schedule: [] },
     { id: "10u", name: "10U", status: "active", season: "", coaches: [], roster: [],
-      links: { gamechanger: "", instagram: "" },
+      links: { gamechanger: "", instagram: "https://www.instagram.com/cfl_swing_sb/" },
       schedule: [
         { start: "2026-12-12", end: "2026-12-13", name: "SFP Customer Appreciation – Longwood (Soldiers Creek)",
           location: "Soldiers Creek Sports Complex, Longwood, FL", url: "",
@@ -40,7 +40,7 @@ window.SITE = {
       ] },
     { id: "12u", name: "12U", status: "active", season: "", coaches: ["Drew Hopple", "Randee Hopple", "Julio Parra"],
       heroPhoto: "media/hero-12u.jpg", heroFocus: "50% 48%",
-      links: { gamechanger: "", instagram: "" },
+      links: { gamechanger: "", instagram: "https://www.instagram.com/cfl_swing_sb/" },
       schedule: [
         { start: "2026-12-12", end: "2026-12-13", name: "SFP Customer Appreciation – Longwood (Soldiers Creek)",
           location: "Soldiers Creek Sports Complex, Longwood, FL", url: "",
@@ -66,7 +66,7 @@ window.SITE = {
         { id: "p8",  num: 8,  name: "Sophia P.",    positions: "", bats: "", throws: "", gradYear: "", photo: "", bio: "", clips: [] }
       ] },
     { id: "14u", name: "14U", status: "active", season: "", coaches: [], roster: [],
-      links: { gamechanger: "", instagram: "" },
+      links: { gamechanger: "", instagram: "https://www.instagram.com/cfl_swing_sb/" },
       schedule: [
         { start: "2026-12-12", end: "2026-12-13", name: "SFP Customer Appreciation – Longwood (Soldiers Creek)",
           location: "Soldiers Creek Sports Complex, Longwood, FL", url: "",
